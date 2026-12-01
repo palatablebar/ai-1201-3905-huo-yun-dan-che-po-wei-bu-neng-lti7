@@ -103,7 +103,7 @@ def station_balance(commitments, area, moment):
     return sum(known.values())
 
 
-def check(row, request, plan, route):
+def check(row, request, plan, route, quota_gate=True):
     attrs = row['attributes']
     connector = request.facets.get('connector')
     if not connector or 'watt_hours' not in request.facets:
@@ -115,10 +115,13 @@ def check(row, request, plan, route):
         return ItemAssessment.refuse('PACK_CAPACITY_EXCEEDED')
     reserve = Decimal(maximum)*plan.required_reserve
     energy = max(Decimal(required), reserve-initial)
-    ceiling = session_limit(attrs,request.facets.get('fleet'),plan.maximum_energy)
-    pending = station_balance(attrs.get('energy_holds',[]),connector,request.at)
-    if energy+pending>ceiling:
-        return ItemAssessment.refuse('FLEET_ENERGY_QUOTA_EXCEEDED')
+    if quota_gate:
+        # M7 保留基于站点登记配额与在途占位的单点闸门；
+        # 跨请求、同代际回执余额与改派/降档由 M8 fleet_quota 统一裁决。
+        ceiling = session_limit(attrs,request.facets.get('fleet'),plan.maximum_energy)
+        pending = station_balance(attrs.get('energy_holds',[]),connector,request.at)
+        if energy+pending>ceiling:
+            return ItemAssessment.refuse('FLEET_ENERGY_QUOTA_EXCEEDED')
     candidates = [(time_to_fill(energy,power,initial,maximum,plan.conversion_efficiency)+wait,power)
                   for power,wait in bay_schedule(attrs.get('electrical',[]),connector,request.at,plan.wait_limit)]
     if not candidates:

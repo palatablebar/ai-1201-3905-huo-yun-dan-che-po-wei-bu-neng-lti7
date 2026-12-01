@@ -51,6 +51,8 @@ def parser():
         'rollback': '激活历史版本',
         'hold': '冻结或解除冻结',
         'outcome': '记录后续结果',
+        'quota': '车队配额余额与改派/降档/拒单裁决',
+        'allocate': '配额分配裁决（quota 的别名入口）',
         **{},
     }.items():
         command = sub.add_parser(op, help=brief)
@@ -83,7 +85,8 @@ def main(argv=None):
             desk = Desk(options.state)
             calls = {'find-charge': desk.find, 'publish': desk.catalog.promote,
                      'rollback': desk.catalog.restore, 'hold': desk.catalog.hold,
-                     'outcome': desk.receipts.record_outcome, 'citation': desk.citation}
+                     'outcome': desk.receipts.record_outcome, 'citation': desk.citation,
+                     'quota': desk.quota, 'allocate': desk.quota}
             if options.operation in calls:
                 result = calls[options.operation](read(options.payload))
             else:

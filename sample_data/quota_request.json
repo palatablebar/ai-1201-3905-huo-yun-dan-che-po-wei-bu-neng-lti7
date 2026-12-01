@@ -1,0 +1,15 @@
+{
+  "query": "配额快充",
+  "actor": "fleet-dispatch",
+  "at": 12000,
+  "limit": 4,
+  "request_id": "quota-shift-001",
+  "fleet": "alpha-fleet",
+  "facets": {
+    "class": "补能",
+    "connector": "dock-a",
+    "watt_hours": "1200",
+    "pack_size": "6000",
+    "current_wh": "900"
+  }
+}

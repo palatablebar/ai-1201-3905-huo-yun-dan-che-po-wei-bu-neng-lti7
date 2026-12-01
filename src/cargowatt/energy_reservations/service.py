@@ -10,12 +10,12 @@ def validate(body):
     return settings(mapping(body.get('operation', {}), 'operation'))
 
 
-def assess(snapshot, request, entries, route):
+def assess(snapshot, request, entries, route, quota_gate=True):
     limits = validate(snapshot.policy)
     accepted, reasons = [], Counter()
     for prior in entries:
         try:
-            verdict = check(prior.row, request, limits, route)
+            verdict = check(prior.row, request, limits, route, quota_gate=quota_gate)
         except ContractError:
             reasons['INVALID_OPERATION_FIELDS'] += 1
             continue

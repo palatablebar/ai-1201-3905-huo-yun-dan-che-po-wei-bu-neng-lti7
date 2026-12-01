@@ -1,0 +1,83 @@
+{
+  "expected_epoch": 0,
+  "operator": "fleet-desk",
+  "records": [
+    {
+      "key": "quota-east-fast",
+      "revision": 1,
+      "title": "东站货运快充配额泊位",
+      "body": "东站货运快充配额泊位。站点按车队发布补能配额，全局占位与未列名车队上限同步生效。",
+      "region": "central",
+      "group": "garage",
+      "roles": [],
+      "tags": ["货运快充", "补能", "配额站"],
+      "facets": {"route": "board/near", "class": "补能"},
+      "starts": 11000,
+      "ends": 16000,
+      "attributes": {
+        "station": "station-east",
+        "entity": "counter-east",
+        "capacity": 2,
+        "electrical": [
+          {"modes": ["dock-a", "dock-b"], "watts": 3200, "marshal_wait": 4}
+        ],
+        "fleet_quota": {
+          "alpha-fleet": 2400,
+          "unlisted": 600,
+          "global": 3000
+        },
+        "energy_holds": [
+          {"booking": "east-in-transit-1", "connector": "dock-a", "until": 12600, "watt_hours": 300}
+        ]
+      }
+    },
+    {
+      "key": "quota-west-fast",
+      "revision": 1,
+      "title": "西站货运快充备用泊位",
+      "body": "西站货运快充备用泊位。首选站配额超额时按推荐排位改派到本站。",
+      "region": "central",
+      "group": "market",
+      "roles": [],
+      "tags": ["货运快充", "补能", "配额站"],
+      "facets": {"route": "board/near", "class": "补能"},
+      "starts": 11000,
+      "ends": 16200,
+      "attributes": {
+        "station": "station-west",
+        "entity": "counter-west",
+        "capacity": 4,
+        "electrical": [
+          {"modes": ["dock-a"], "watts": 4800, "marshal_wait": 2}
+        ],
+        "fleet_quota": {
+          "alpha-fleet": 8000,
+          "unlisted": 3000,
+          "global": 12000
+        }
+      }
+    }
+  ],
+  "policy": {
+    "aliases": {"配额快充": "货运快充"},
+    "selection": {},
+    "guard": {"duration": 300, "required_facets": ["class"]},
+    "signal": {},
+    "operation": {},
+    "fleet_quota": {
+      "enabled": true,
+      "reserve_ratio": 0.15,
+      "count_holds": true,
+      "count_dispatched": true,
+      "reserve_overflow": "downgrade",
+      "reassign": true,
+      "ranking": "quota_aware",
+      "unlisted_limit": 600,
+      "global_limit": null,
+      "stations": {
+        "station-east": {"global": 3000, "unlisted": 600, "fleets": {"alpha-fleet": 2400}},
+        "station-west": {"global": 12000, "unlisted": 3000, "fleets": {"alpha-fleet": 8000}}
+      }
+    }
+  }
+}

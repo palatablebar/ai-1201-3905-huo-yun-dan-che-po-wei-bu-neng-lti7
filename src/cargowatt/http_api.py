@@ -14,12 +14,15 @@ Route = namedtuple('Route', 'description handler')
 
 def registry(desk):
     get = {'/healthz':Route('Active service version', desk.status),
-           '/activity':Route('Operator journal',desk.activity)}
+           '/activity':Route('Operator journal',desk.activity),
+           '/quota-balances':Route('同代际车队配额已派余额',desk.quota_balances)}
     post = {
         '/releases':Route('Publish catalog',desk.catalog.promote),
         '/rollback':Route('Restore edition',desk.catalog.restore),
         '/holds':Route('Change live restrictions',desk.catalog.hold),
         '/find-charge':Route('货运单车泊位补能',desk.find),
+        '/fleet-quota':Route('车队配额裁决：余额/改派/降档/拒单',desk.quota),
+        '/allocate':Route('车队配额分配（/fleet-quota 别名）',desk.quota),
         '/funnel':Route('Aggregate follow-up windows',desk.funnel),
         '/outcomes':Route('Accept observation',desk.receipts.record_outcome),
     }

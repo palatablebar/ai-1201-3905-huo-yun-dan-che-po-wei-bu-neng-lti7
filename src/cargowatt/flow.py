@@ -1,5 +1,6 @@
 from dataclasses import asdict, replace
 from pathlib import Path
+import threading
 
 from .model import Candidate, Conflict, Missing, Request, integer, mapping
 from .bay_editions.service import Catalog
@@ -8,6 +9,7 @@ from .capacity_guide.service import distribution, epoch_horizon, validate as sig
 from .plug_availability.service import available, eligible_revision, validate as guard_policy
 from .dock_choice.service import choose_with_metrics, validate as selection_policy
 from .energy_reservations.service import assess, validate as operation_policy
+from .fleet_quota.service import decorate_result, journal_balances, plan_for, validate as quota_policy
 from .charge_receipts.contracts import RunKey, rolling_funnel
 from .charge_receipts.service import Receipts
 
@@ -17,6 +19,9 @@ class Desk:
         path = Path(home)
         self.catalog = Catalog(path / 'catalog.sqlite3', self._compile)
         self.receipts = Receipts(path / 'activity.sqlite3')
+        # 同一服务进程内并发派单时，把“读余额→裁决→写决定回执”串行化，
+        # 使后到请求一定能看到先到请求已落回执的未闭环已派电量，杜绝同站超卖。
+        self._decide_lock = threading.Lock()
 
     @staticmethod
     def _compile(rows, policy, previous, changed):
@@ -24,6 +29,7 @@ class Desk:
         guard_policy(policy)
         selection_policy(policy)
         operation_policy(policy)
+        quota_policy(policy)
         return compile_index(rows, policy, previous, changed)
 
     def find(self, payload):
@@ -39,17 +45,29 @@ class Desk:
         raise Conflict('CATALOG_MOVED_DURING_REQUEST')
 
     def _decide(self, snapshot, request, key):
+        with self._decide_lock:
+            return self._decide_locked(snapshot, request, key)
+
+    def _decide_locked(self, snapshot, request, key):
         visible, denied = available(snapshot, request)
         eligible_snapshot = replace(snapshot, rows=visible)
         recalled, channels = inspect_query(eligible_snapshot, request)
         window = epoch_horizon(snapshot, request.at)
         observations = self.receipts.observations(snapshot.epoch, window['first_observation'], window['before'])
         cohort, scored, provenance = distribution(snapshot, request, recalled, observations)
-        checked, declined = assess(snapshot, request, scored, cohort)
+        # M7 负责接口/功率/驻留与电池硬约束；配额闸门交给 M8 基于同代际
+        # 回执余额、在途占位与全局/车队上限统一裁决（含改派/降档/拒单）。
+        checked, declined = assess(snapshot, request, scored, cohort, quota_gate=False)
         for reason, count in declined.items():
             denied[reason] = denied.get(reason, 0)+count
-        result = choose_with_metrics(snapshot, request, cohort, checked)
-        result.update(filtered=denied, signals=asdict(provenance), recalled=len(recalled), search=channels, route=cohort.lane,
+        quota_outcome = plan_for(snapshot, request, checked, self.receipts, key.request_id)
+        for reason, count in quota_outcome.denials.items():
+            denied[reason] = denied.get(reason, 0)+count
+        result = choose_with_metrics(snapshot, request, cohort, quota_outcome.candidates)
+        decorate_result(result, quota_outcome)
+        result.update(filtered=denied, signals=asdict(provenance), quota=quota_outcome.plan_dict,
+                      fleet_quota=quota_outcome.plan_dict,
+                      recalled=len(recalled), search=channels, route=cohort.lane,
                       route_reason=cohort.reason, experiment=cohort.experiment, bucket=cohort.bucket,
                       digest=snapshot.digest, at=request.at)
         result['observation_window'] = window
@@ -70,6 +88,23 @@ class Desk:
         timestamp = integer(request.get('at'),'report cutoff')
         active = integer(request.get('epoch',latest.epoch),'activation')
         return {'epoch':active,'at':timestamp,'windows':rolling_funnel(self.receipts,active,timestamp)}
+
+    def quota(self, payload):
+        """配额裁决投影：复用完整 find-charge 管线（决定同样幂等落回执）。"""
+        result = self.find(payload)
+        return {'status': result.get('status'), 'decision': result.get('decision'),
+                'quota_decision': result.get('quota_decision'),
+                'quota': result.get('quota'), 'items': result.get('items', []),
+                'filtered': result.get('filtered', {}), 'run': result.get('run'),
+                'epoch': result.get('epoch'), 'version': result.get('version')}
+
+    def quota_balances(self, epoch=None):
+        latest = self.catalog.read()
+        active = integer(epoch, 'epoch') if epoch is not None else latest.epoch
+        view = journal_balances(self.receipts, active)
+        view['catalog_epoch'] = latest.epoch
+        view['catalog_version'] = latest.version
+        return view
 
     def citation(self, payload):
         from .model import identifier
