@@ -1,0 +1,16 @@
+{
+  "accept": {
+    "connector": "dock-a",
+    "watt_hours": "880",
+    "pack_size": "1500",
+    "current_wh": "500"
+  },
+  "deny": {
+    "connector": "dock-q",
+    "watt_hours": "880",
+    "pack_size": "1500",
+    "current_wh": "500"
+  },
+  "reason": "CONNECTOR_NOT_AVAILABLE",
+  "evidence": "dwell_minutes"
+}

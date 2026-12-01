@@ -1,0 +1,10 @@
+{
+  "query": "换电快充",
+  "actor": "desk",
+  "at": 12000,
+  "limit": 4,
+  "request_id": "day-shift",
+  "facets": {
+    "class": "补能"
+  }
+}

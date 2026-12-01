@@ -1,0 +1,170 @@
+{
+  "expected_epoch": 0,
+  "operator": "duty-desk",
+  "records": [
+    {
+      "key": "first",
+      "revision": 1,
+      "title": "货运快充双口泊位",
+      "body": "货运快充双口泊位。寒潮时按接口能力和预测可信度估算泊位余量。",
+      "region": "central",
+      "group": "garage",
+      "roles": [],
+      "tags": [
+        "货运快充",
+        "补能"
+      ],
+      "facets": {
+        "route": "board/near",
+        "class": "补能"
+      },
+      "starts": 11000,
+      "ends": 14700,
+      "attributes": {
+        "forecast": {
+          "schema": 2,
+          "observed_at": 11990,
+          "available": 0.5,
+          "confidence": 0.87
+        },
+        "capacity": 2,
+        "busy": [
+          [
+            11000,
+            11700
+          ]
+        ],
+        "entity": "counter-1",
+        "electrical": [
+          {
+            "modes": [
+              "dock-b",
+              "dock-a"
+            ],
+            "watts": 3200,
+            "marshal_wait": 4
+          }
+        ]
+      }
+    },
+    {
+      "key": "private",
+      "revision": 1,
+      "title": "货运快充兼容电柜",
+      "body": "货运快充兼容电柜。寒潮时按接口能力和预测可信度估算泊位余量。\n内部协调记录待复核。",
+      "region": "central",
+      "group": "garage",
+      "roles": [
+        "internal"
+      ],
+      "tags": [
+        "货运快充",
+        "补能"
+      ],
+      "facets": {
+        "route": "board/near",
+        "class": "补能"
+      },
+      "starts": 11060,
+      "ends": 15200,
+      "attributes": {
+        "forecast": {
+          "schema": 1,
+          "observed_at": 11980,
+          "percent": 74
+        },
+        "capacity": 3,
+        "busy": [
+          [
+            11000,
+            11700
+          ]
+        ],
+        "entity": "counter-1"
+      }
+    },
+    {
+      "key": "backup",
+      "revision": 1,
+      "title": "货运快充临时供电",
+      "body": "货运快充临时供电。寒潮时按接口能力和预测可信度估算泊位余量。\n备选项应由当班人员确认，接受现场更改。",
+      "region": "central",
+      "group": "market",
+      "roles": [],
+      "tags": [
+        "货运快充",
+        "补能"
+      ],
+      "facets": {
+        "route": "board/near",
+        "class": "补能"
+      },
+      "starts": 11120,
+      "ends": 15700,
+      "attributes": {
+        "forecast": {
+          "schema": 2,
+          "observed_at": 11670,
+          "available": 0.7,
+          "confidence": 0.87
+        },
+        "capacity": 4,
+        "busy": [
+          [
+            12600,
+            12960
+          ]
+        ],
+        "entity": "counter-2"
+      }
+    },
+    {
+      "key": "unrelated",
+      "revision": 1,
+      "title": "乘客自行车停放架",
+      "body": "乘客自行车停放架。请携带当班签收记录。",
+      "region": "central",
+      "group": "parking",
+      "roles": [],
+      "tags": [
+        "乘客自行车停放架",
+        "补能"
+      ],
+      "facets": {
+        "route": "transfer",
+        "class": "补能"
+      },
+      "starts": 11180,
+      "ends": 16200,
+      "attributes": {
+        "forecast": {
+          "schema": 1,
+          "observed_at": 11980,
+          "percent": 74
+        },
+        "capacity": 5,
+        "busy": [
+          [
+            11000,
+            11700
+          ]
+        ],
+        "entity": "counter-3"
+      }
+    }
+  ],
+  "policy": {
+    "aliases": {
+      "换电快充": "货运快充"
+    },
+    "selection": {},
+    "guard": {
+      "duration": 300,
+      "required_facets": [
+        "class"
+      ]
+    },
+    "signal": {},
+    "operation": {}
+  }
+}

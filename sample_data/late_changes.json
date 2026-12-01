@@ -1,0 +1,66 @@
+{
+  "expected_epoch": 1,
+  "operator": "evening-desk",
+  "records": [
+    {
+      "key": "first",
+      "revision": 2,
+      "title": "货运快充双口泊位",
+      "body": "货运快充双口泊位。寒潮时按接口能力和预测可信度估算泊位余量。",
+      "region": "central",
+      "group": "garage",
+      "roles": [],
+      "tags": [
+        "货运快充",
+        "补能"
+      ],
+      "facets": {
+        "route": "board/near",
+        "class": "补能"
+      },
+      "starts": 11000,
+      "ends": 14700,
+      "attributes": {
+        "forecast": {
+          "schema": 3,
+          "observed_at": 12300,
+          "available": 0.88
+        },
+        "capacity": 2,
+        "busy": [
+          [
+            11000,
+            11700
+          ]
+        ],
+        "entity": "counter-1",
+        "electrical": [
+          {
+            "modes": [
+              "dock-b",
+              "dock-a"
+            ],
+            "watts": 3200,
+            "marshal_wait": 4
+          }
+        ],
+        "last_verified": {
+          "observed_at": 11980,
+          "value": 0.47
+        }
+      }
+    },
+    {
+      "key": "delayed-error",
+      "title": "货运快充双口泊位",
+      "starts": 15001,
+      "ends": 15000
+    }
+  ],
+  "remove": [
+    {
+      "key": "unrelated",
+      "revision": 2
+    }
+  ]
+}
